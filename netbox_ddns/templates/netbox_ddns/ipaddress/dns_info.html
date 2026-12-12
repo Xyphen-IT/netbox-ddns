@@ -1,41 +1,41 @@
 {% load helpers %}
 
-{% if object.dnsstatus %}
+{% if object.dnsstatus or object.dns_name %}
     <div class="card">
-        <h5 class="card-header"> Dynamic DNS Status </strong>
-        <div class="card-body">
-            <table class="table table-hover attr-table">
-                <tbody>
-                    <tr>
-                        <th scope="row">Last update</th>
-                        <td>
-                            {{ object.dnsstatus.last_update|isodatetime }}
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Forward DNS</th>
-                        <td>
-                            {% if object.dnsstatus.forward_action is not None %}
-                                {{ object.dnsstatus.get_forward_action_display }}:
-                                {{ object.dnsstatus.get_forward_rcode_html_display }}
-                            {% else %}
-                                <span class="text-muted">Not created</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    <tr>
-                        <th scope="row">Reverse DNS</th>
-                        <td>
-                            {% if object.dnsstatus.reverse_action is not None %}
-                                {{ object.dnsstatus.get_reverse_action_display }}:
-                                {{ object.dnsstatus.get_reverse_rcode_html_display }}
-                            {% else %}
-                                <span class="text-muted">Not created</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+        <h2 class="card-header">Dynamic DNS Status</h2>
+        <table class="table table-hover attr-table">
+            {% if object.dnsstatus %}
+                <tr>
+                    <th scope="row">Last update</th>
+                    <td>{{ object.dnsstatus.last_update|isodatetime }}</td>
+                </tr>
+                <tr>
+                    <th scope="row">Forward DNS</th>
+                    <td>
+                        {% if object.dnsstatus.forward_action is not None %}
+                            {{ object.dnsstatus.get_forward_action_display }}:
+                            {{ object.dnsstatus.get_forward_rcode_html_display }}
+                        {% else %}
+                            <span class="text-muted">Not created</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row">Reverse DNS</th>
+                    <td>
+                        {% if object.dnsstatus.reverse_action is not None %}
+                            {{ object.dnsstatus.get_reverse_action_display }}:
+                            {{ object.dnsstatus.get_reverse_rcode_html_display }}
+                        {% else %}
+                            <span class="text-muted">Not created</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td class="text-muted">No DNS update recorded for this address yet.</td>
+                </tr>
+            {% endif %}
+        </table>
     </div>
 {% endif %}
