@@ -260,9 +260,9 @@ class ReverseZone(NetBoxModel):
         # Find all more-specific zones
         more_specifics = ReverseZone.objects.filter(prefix__net_contained=self.prefix).exclude(pk=self.pk)
         # Find all IPAddress objects in this zone but not in the more-specifics
-        ip_addresses = IPAddress.objects.filter(address__net_contained_or_equal=self.prefix)
+        ip_addresses = IPAddress.objects.filter(address__net_host_contained=self.prefix)
         for more_specific in more_specifics:
-            ip_addresses = ip_addresses.exclude(address__net_contained_or_equal=more_specific.prefix)
+            ip_addresses = ip_addresses.exclude(address__net_host_contained=more_specific.prefix)
         return ip_addresses
 
     def get_absolute_url(self):
