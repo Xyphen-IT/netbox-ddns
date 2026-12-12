@@ -55,7 +55,7 @@ class DNSInfo(PluginTemplateExtension):
         context.update(csrf(self.context['request']))
         return self.render('netbox_ddns/ipaddress/dns_refresh_button.html', context)
 
-    def left_page(self):
+    def full_width_page(self):
         """
         An info-box with the status of the DNS modifications and records
         """

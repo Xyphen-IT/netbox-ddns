@@ -2,17 +2,15 @@
 
 {% if perms.netbox_ddns.view_extradnsname %}
     <div class="card">
-        <h5 class="card-header">Extra DNS Names</h5>
-
-        <div class="card-body">
+        <h2 class="card-header">Extra DNS Names</h2>
+        <div class="table-responsive">
             {% render_table extra_dns_name_table 'inc/table.html' %}
         </div>
-
         {% if perms.netbox_ddns.add_extradnsname %}
-            <div class="card-footer text-right noprint">
+            <div class="card-footer text-end noprint">
                 <a href="{% url 'plugins:netbox_ddns:extradnsname_ip_address_create' ipaddress_pk=object.pk %}"
-                   class="btn btn-primary">
-                    <span class="mdi mdi-plus" aria-hidden="true"></span>Add extra DNS name
+                   class="btn btn-primary btn-sm">
+                    <span class="mdi mdi-plus-thick" aria-hidden="true"></span> Add extra DNS name
                 </a>
             </div>
         {% endif %}
