@@ -60,8 +60,9 @@
                 <div class="justify-content-between card-header">
                     <h1 class="card-title">Forward Zones</h1>
                 </div>
-                <div class="card-body table-responsive">
-                    {% render_table zone_table %}
+                <div class="table-responsive">
+                    {% render_table zone_table 'inc/table.html' %}
+                    {% include 'inc/paginator.html' with paginator=zone_table.paginator page=zone_table.page %}
                 </div>
             </div>
         </div>
@@ -70,8 +71,9 @@
                 <div class="justify-content-between card-header">
                     <h1 class="card-title">Reverse Zones</h1>
                 </div>
-                <div class="card-body table-responsive">
-                    {% render_table reversezone_table %}
+                <div class="table-responsive">
+                    {% render_table reversezone_table 'inc/table.html' %}
+                    {% include 'inc/paginator.html' with paginator=reversezone_table.paginator page=reversezone_table.page %}
                 </div>
             </div>
         </div>

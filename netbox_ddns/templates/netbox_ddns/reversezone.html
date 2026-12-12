@@ -39,8 +39,9 @@
                 <div class="justify-content-between card-header">
                     <h1 class="card-title">IP Addresses</h1>
                 </div>
-                <div class="card-body table-responsive">
-                    {% render_table ip_address_table %}
+                <div class="table-responsive">
+                    {% render_table ip_address_table 'inc/table.html' %}
+                    {% include 'inc/paginator.html' with paginator=ip_address_table.paginator page=ip_address_table.page %}
                 </div>
             </div>
             {% include 'inc/panels/custom_fields.html' %}
