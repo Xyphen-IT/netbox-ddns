@@ -1,25 +1,13 @@
 import django_tables2 as tables
 from django_tables2 import LinkColumn
 
+from django.utils.html import format_html
 from ipam.tables import IPAddressTable
 
 from netbox_ddns.models import ExtraDNSName, Server, ReverseZone, Zone
+from netbox_ddns.utils import _find_zone_for_dns_name, get_zones_by_name
 
 from netbox.tables import NetBoxTable
-
-MANAGED_DNS_ACTIONS = """
-<a href="{{ record.view_url }}" class="btn btn-sm btn-outline-primary" title="View">
-    <i class="mdi mdi-eye"></i>
-</a>
-<a href="{{ record.edit_url }}" class="btn btn-sm btn-outline-warning" title="Edit">
-    <i class="mdi mdi-pencil"></i>
-</a>
-{% if record.delete_url %}
-<a href="{{ record.delete_url }}" class="btn btn-sm btn-outline-danger" title="Delete">
-    <i class="mdi mdi-delete"></i>
-</a>
-{% endif %}
-"""
 
 FORWARD_DNS = """
     {% if record.forward_action is not None %}
@@ -77,37 +65,6 @@ class ExtraDNSNameTable(NetBoxTable):
         fields = ('id', 'name', 'ip_address', 'last_update', 'forward_dns')
 
 
-class ManagedDNSNameTable(tables.Table):
-    """Table for primary DNS names (from IPAddress.dns_name)."""
-    dns_name = tables.Column(
-        accessor='dns_name',
-        linkify=lambda record: record.view_url,
-    )
-    ip_address = tables.Column(
-        accessor='ip_address',
-        linkify=lambda record: record.ip_address.get_absolute_url(),
-    )
-    zone = tables.Column(
-        accessor='zone',
-        linkify=lambda record: record.zone.get_absolute_url() if record.zone else None,
-    )
-    forward_status = tables.TemplateColumn(
-        template_code='{{ record.forward_status_html|safe }}',
-        verbose_name='Forward DNS',
-    )
-    actions = tables.TemplateColumn(
-        template_code=MANAGED_DNS_ACTIONS,
-        verbose_name='Actions',
-        orderable=False,
-    )
-
-    def render_zone(self, value):
-        return value if value else '—'
-
-    class Meta:
-        attrs = {'class': 'table table-hover object-list'}
-
-
 class ManagedIPAddressTable(IPAddressTable):
     """IP address table with the DDNS status of each address."""
     forward_dns = tables.TemplateColumn(
@@ -122,3 +79,19 @@ class ManagedIPAddressTable(IPAddressTable):
     class Meta(IPAddressTable.Meta):
         fields = IPAddressTable.Meta.fields + ('forward_dns', 'reverse_dns', 'actions')
         default_columns = ('address', 'dns_name', 'forward_dns', 'reverse_dns', 'actions')
+
+
+class ManagedDNSNameTable(ManagedIPAddressTable):
+    """Primary DNS names (IPAddress.dns_name) with the zone that manages them."""
+    zone = tables.Column(accessor='dns_name', orderable=False, verbose_name='Zone')
+
+    def render_zone(self, record):
+        if not hasattr(self, '_zones_by_name'):
+            self._zones_by_name = get_zones_by_name(self.context['request'].user)
+        zone = _find_zone_for_dns_name(record.dns_name, self._zones_by_name)
+        return format_html('<a href="{}">{}</a>', zone.get_absolute_url(), zone) if zone else '—'
+
+    class Meta(ManagedIPAddressTable.Meta):
+        fields = ManagedIPAddressTable.Meta.fields + ('zone',)
+        default_columns = ('address', 'dns_name', 'zone', 'forward_dns', 'reverse_dns', 'actions')
+        ordering = ('dns_name',)
