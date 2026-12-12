@@ -1,6 +1,8 @@
 import django_tables2 as tables
 from django_tables2 import LinkColumn
 
+from ipam.tables import IPAddressTable
+
 from netbox_ddns.models import ExtraDNSName, Server, ReverseZone, Zone
 
 from netbox.tables import NetBoxTable
@@ -23,6 +25,16 @@ FORWARD_DNS = """
     {% if record.forward_action is not None %}
         {{ record.get_forward_action_display }}:
         {{ record.get_forward_rcode_html_display }}
+    {% else %}
+        <span class="text-muted">Not created</span>
+    {% endif %}
+"""
+
+# accessor 'dnsstatus' is a reverse OneToOne: NetBoxTable prefetches it, so no N+1.
+DNS_STATUS = """
+    {% if value and value.DIR_action is not None %}
+        {{ value.get_DIR_action_display }}:
+        {{ value.get_DIR_rcode_html_display }}
     {% else %}
         <span class="text-muted">Not created</span>
     {% endif %}
@@ -94,3 +106,19 @@ class ManagedDNSNameTable(tables.Table):
 
     class Meta:
         attrs = {'class': 'table table-hover object-list'}
+
+
+class ManagedIPAddressTable(IPAddressTable):
+    """IP address table with the DDNS status of each address."""
+    forward_dns = tables.TemplateColumn(
+        accessor='dnsstatus', template_code=DNS_STATUS.replace("DIR", "forward"), orderable=False,
+        verbose_name='Forward DNS',
+    )
+    reverse_dns = tables.TemplateColumn(
+        accessor='dnsstatus', template_code=DNS_STATUS.replace("DIR", "reverse"), orderable=False,
+        verbose_name='Reverse DNS',
+    )
+
+    class Meta(IPAddressTable.Meta):
+        fields = IPAddressTable.Meta.fields + ('forward_dns', 'reverse_dns', 'actions')
+        default_columns = ('address', 'dns_name', 'forward_dns', 'reverse_dns', 'actions')

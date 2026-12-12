@@ -4,12 +4,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 
 from ipam.models import IPAddress
-from ipam.tables import IPAddressTable
 from netbox_ddns.background_tasks import dns_create
 from netbox_ddns.filtersets import ServerFilterSet, ZoneFilterSet, ReverseZoneFilterSet, ExtraDNSNameFilterSet
 from netbox_ddns.forms import ServerForm, ZoneForm, ReverseZoneForm, ExtraDNSNameIPAddressForm, ExtraDNSNameForm
 from netbox_ddns.models import DNSStatus, ExtraDNSName, Server, Zone, ReverseZone
-from netbox_ddns.tables import ManagedDNSNameTable, ServerTable, ZoneTable, ReverseZoneTable, ExtraDNSNameTable
+from netbox_ddns.tables import ManagedDNSNameTable, ManagedIPAddressTable, ServerTable, ZoneTable, ReverseZoneTable, ExtraDNSNameTable
 from netbox_ddns.utils import get_managed_dns_names, normalize_fqdn
 
 from netbox.views.generic import ObjectDeleteView, ObjectEditView, ObjectView, ObjectListView, BulkDeleteView
@@ -43,7 +42,7 @@ class ReverseZoneView(ObjectView):
     queryset = ReverseZone.objects.all()
 
     def get_extra_context(self, request, instance):
-        ip_address_table = IPAddressTable(instance.get_managed_ip_address().restrict(request.user, 'view'))
+        ip_address_table = ManagedIPAddressTable(instance.get_managed_ip_address().restrict(request.user, 'view'))
         ip_address_table.configure(request)
         return {
             'ip_address_table': ip_address_table,
@@ -81,7 +80,7 @@ class ZoneView(ObjectView):
     queryset = Zone.objects.all()
 
     def get_extra_context(self, request, instance):
-        ip_address_table = IPAddressTable(instance.get_managed_ip_address().restrict(request.user, 'view'))
+        ip_address_table = ManagedIPAddressTable(instance.get_managed_ip_address().restrict(request.user, 'view'))
         ip_address_table.configure(request)
 
         extra_dns_name_table = ExtraDNSNameTable(instance.get_managed_extra_dns_name().restrict(request.user, 'view'))

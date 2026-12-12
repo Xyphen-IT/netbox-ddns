@@ -1,5 +1,6 @@
 {% extends 'generic/object.html' %}
 {% load render_table from django_tables2 %}
+{% load helpers %}
 
 {% block content %}
     <div class="row">
@@ -36,8 +37,13 @@
                 </table>
             </div>
             <div class="card">
-                <div class="justify-content-between card-header">
+                <div class="d-flex justify-content-between align-items-center card-header">
                     <h1 class="card-title">IP Addresses</h1>
+                    {% if request.user.is_authenticated %}
+                        <button type="button" class="btn btn-sm" data-bs-toggle="modal" data-bs-target="#{{ ip_address_table.name }}_config">
+                            <i class="mdi mdi-cog" aria-hidden="true"></i> Configure Table
+                        </button>
+                    {% endif %}
                 </div>
                 <div class="table-responsive">
                     {% render_table ip_address_table 'inc/table.html' %}
@@ -50,3 +56,8 @@
     </div>
 
 {% endblock content %}
+
+{% block modals %}
+    {{ block.super }}
+    {% table_config_form ip_address_table %}
+{% endblock modals %}
