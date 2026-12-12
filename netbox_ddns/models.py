@@ -366,7 +366,7 @@ class DNSStatus(models.Model):
     def get_forward_rcode_html_display(self) -> Optional[str]:
         output = get_rcode_display(self.forward_rcode)
         colour = 'green' if self.forward_rcode == rcode.NOERROR else 'red'
-        return format_html('<span style="color:{colour}">{output}</span', colour=colour, output=output)
+        return format_html('<span style="color:{colour}">{output}</span>', colour=colour, output=output)
 
     def get_reverse_rcode_display(self) -> Optional[str]:
         return get_rcode_display(self.reverse_rcode)
@@ -374,7 +374,7 @@ class DNSStatus(models.Model):
     def get_reverse_rcode_html_display(self) -> Optional[str]:
         output = get_rcode_display(self.reverse_rcode)
         colour = 'green' if self.reverse_rcode == rcode.NOERROR else 'red'
-        return format_html('<span style="color:{colour}">{output}</span', colour=colour, output=output)
+        return format_html('<span style="color:{colour}">{output}</span>', colour=colour, output=output)
 
 
 class ExtraDNSName(NetBoxModel):
@@ -432,4 +432,4 @@ class ExtraDNSName(NetBoxModel):
     def get_forward_rcode_html_display(self) -> Optional[str]:
         output = get_rcode_display(self.forward_rcode)
         colour = 'green' if self.forward_rcode == rcode.NOERROR else 'red'
-        return format_html('<span style="color:{colour}">{output}</span', colour=colour, output=output)
+        return format_html('<span style="color:{colour}">{output}</span>', colour=colour, output=output)
