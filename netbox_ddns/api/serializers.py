@@ -43,4 +43,4 @@ class ZoneSerializer(NetBoxModelSerializer):
 class ReverseZoneSerializer(NetBoxModelSerializer):
     class Meta:
         model = ReverseZone
-        fields = ("name", "prefix", "ttl", "server")
+        fields = ("name", "prefix", "ttl", "server", "replace_ptr", "default_ptr")

@@ -27,4 +27,4 @@ class ReverseZoneFilterSet(NetBoxModelFilterSet):
 
     class Meta:
         model = ReverseZone
-        fields = ('id', 'name', 'prefix', 'ttl', 'server')
+        fields = ('id', 'name', 'prefix', 'ttl', 'server', 'replace_ptr')

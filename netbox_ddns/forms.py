@@ -10,7 +10,7 @@ from utilities.forms.rendering import FieldSet
 class ReverseZoneForm(NetBoxModelForm):
     class Meta:
         model = ReverseZone
-        fields = ('prefix', 'name', 'ttl', 'server')
+        fields = ('prefix', 'name', 'ttl', 'server', 'replace_ptr', 'default_ptr')
 
 
 class ZoneForm(NetBoxModelForm):
