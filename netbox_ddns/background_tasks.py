@@ -126,12 +126,10 @@ def create_reverse(dns_name: str, address: ip.IPAddress, status: Optional[DNSSta
         protocol = zone.server.protocol
         if soa == zone.name:
             update = zone.server.create_update(zone.name)
-            update.add(
-                record_name,
-                zone.ttl,
-                'ptr',
-                dns_name
-            )
+            if zone.replace_ptr:
+                update.replace(record_name, zone.ttl, 'ptr', dns_name)
+            else:
+                update.add(record_name, zone.ttl, 'ptr', dns_name)
             response = send_dns_update(update, zone.server, protocol)
             if response is None:
                 return
@@ -163,15 +161,20 @@ def delete_reverse(dns_name: str, address: ip.IPAddress, status: Optional[DNSSta
         protocol = zone.server.protocol
         if soa == zone.name:
             update = zone.server.create_update(zone.name)
-            update.delete(
-                record_name,
-                'ptr',
-                dns_name
-            )
+            default_ptr = zone.get_default_ptr(address)
+            if default_ptr:
+                # Leave the PTR alone if it was changed outside of NetBox
+                update.present(record_name, 'ptr', dns_name)
+                update.replace(record_name, zone.ttl, 'ptr', default_ptr)
+                operation = f'Replacing {record_name} PTR {dns_name} with {default_ptr}'
+            else:
+                update.delete(record_name, 'ptr', dns_name)
+                operation = f'Deleting {record_name} PTR {dns_name}'
+
             response = send_dns_update(update, zone.server, protocol)
             if response is None:
                 return
-            status_update(output, f'Deleting {record_name} PTR {dns_name}', response)
+            status_update(output, operation, response)
             if status:
                 status.reverse_rcode = response.rcode()
         else:

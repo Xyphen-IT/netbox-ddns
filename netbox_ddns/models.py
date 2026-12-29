@@ -1,6 +1,7 @@
 import dns.tsigkeyring
 import dns.update
 import logging
+import re
 import socket
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -11,7 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from django.urls import reverse
 from dns import rcode
 from dns.tsig import HMAC_MD5, HMAC_SHA1, HMAC_SHA224, HMAC_SHA256, HMAC_SHA384, HMAC_SHA512
-from netaddr import IPNetwork, ip
+from netaddr import IPNetwork, ip, ipv6_verbose
 from typing import Optional
 from netbox.models import NetBoxModel
 from ipam.fields import IPNetworkField
@@ -245,6 +246,19 @@ class ReverseZone(NetBoxModel):
         verbose_name=_('DDNS Server'),
         on_delete=models.PROTECT,
     )
+    replace_ptr = models.BooleanField(
+        verbose_name=_('replace existing PTR'),
+        default=False,
+        help_text=_('Replace any existing PTR records of an address instead of adding another one'),
+    )
+    default_ptr = models.CharField(
+        verbose_name=_('default PTR'),
+        max_length=255,
+        blank=True,
+        help_text=_('PTR to restore when an address no longer has a DNS name, for example '
+                    'host-{ip}.example.com. {ip} is the address with dashes, {a} to {d} are the IPv4 octets. '
+                    'Leave empty to remove the PTR. Requires "replace existing PTR".'),
+    )
 
     objects = ReverseZoneQuerySet.as_manager()
 
@@ -286,7 +300,46 @@ class ReverseZone(NetBoxModel):
 
         return record_name
 
+    def get_default_ptr(self, address: ip.IPAddress) -> str:
+        """Fill in the default PTR template for an address, returns '' if there is no template."""
+        if address.version == 4:
+            values = dict(zip('abcd', address.words))
+            values['ip'] = str(address).replace('.', '-')
+        else:
+            values = {'ip': address.format(ipv6_verbose).replace(':', '-')}
+
+        def replace(match):
+            if match[1] not in values:
+                raise ValueError(match[0])
+            return str(values[match[1]])
+
+        return normalize_fqdn(re.sub(r'{([^{}]*)}', replace, self.default_ptr))
+
+    def clean_default_ptr(self):
+        self.default_ptr = self.default_ptr.strip()
+        if not self.default_ptr:
+            return
+
+        if not self.replace_ptr:
+            raise ValidationError({
+                'default_ptr': _('A default PTR requires "replace existing PTR"'),
+            })
+
+        if not isinstance(self.prefix, IPNetwork):
+            return
+
+        try:
+            DNSNameValidator()(self.get_default_ptr(self.prefix.ip))
+        except ValueError as e:
+            raise ValidationError({
+                'default_ptr': _('Unknown placeholder {name}').format(name=e),
+            })
+        except ValidationError as e:
+            raise ValidationError({'default_ptr': e.messages})
+
     def clean(self):
+        self.clean_default_ptr()
+
         if isinstance(self.prefix, IPNetwork) and self.prefix.version == 4:
             if self.prefix.prefixlen not in [0, 8, 16, 24] and not self.name:
                 raise ValidationError({

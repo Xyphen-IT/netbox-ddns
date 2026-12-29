@@ -3,7 +3,7 @@ from django_tables2 import LinkColumn
 
 from netbox_ddns.models import ExtraDNSName, Server, ReverseZone, Zone
 
-from netbox.tables import NetBoxTable
+from netbox.tables import NetBoxTable, columns
 
 MANAGED_DNS_ACTIONS = """
 <a href="{{ record.view_url }}" class="btn btn-sm btn-outline-primary" title="View">
@@ -32,10 +32,11 @@ FORWARD_DNS = """
 class ReverseZoneTable(NetBoxTable):
     name = LinkColumn()
     server = tables.Column(linkify=True)
+    replace_ptr = columns.BooleanColumn()
 
     class Meta(NetBoxTable.Meta):
         model = ReverseZone
-        fields = ("id", "name", "prefix", "server", "ttl")
+        fields = ("id", "name", "prefix", "server", "ttl", "replace_ptr", "default_ptr")
 
 
 class ZoneTable(NetBoxTable):

@@ -19,6 +19,29 @@ This plugin in compatible with [NetBox](https://netbox.readthedocs.org/) v3.0.0 
 > If static files are not loaded, re-run `upgrade.sh` this will copy back the required static assets.
 
 
+## Reverse DNS
+
+By default the plugin only manages the PTR records it created itself. When an address already has another PTR, for
+example because every address in the zone was pre-filled with a generic name, the address ends up with two PTR records.
+Each reverse zone has two settings to change that:
+
+- **Replace existing PTR**: setting a DNS name replaces all PTR records of that address, so it always has exactly one.
+- **Default PTR**: when an address is deleted or its DNS name is cleared, this name is restored instead of leaving the
+  address without a PTR. It is only restored if the PTR still has the name from NetBox, so changes made outside of
+  NetBox are kept. Requires *Replace existing PTR*.
+
+The default PTR is a template:
+
+| Placeholder             | Value for `192.0.2.10`                                             |
+|-------------------------|--------------------------------------------------------------------|
+| `{ip}`                  | `192-0-2-10`, for IPv6 the full address with dashes                |
+| `{a}` `{b}` `{c}` `{d}` | `192` `0` `2` `10`, IPv4 only                                      |
+
+For example `host-{ip}.example.com` or `{d}.{c}.pool.example.com`.
+
+Changing these settings does not touch existing records. Use the *Recreate all Records* button of the reverse zone to
+apply the DNS names from NetBox, which also removes duplicate PTR records when *Replace existing PTR* is enabled.
+
 ## Installation
 
 First, add `netbox-ddns` to your `/opt/netbox/local_requirements.txt` file. Create it if it doesn't exist.

@@ -33,6 +33,18 @@
                             </a>
                         </td>
                     </tr>
+                    <tr>
+                        <th scope="row">Replace existing PTR</th>
+                        <td>
+                            {{ object.replace_ptr|yesno|capfirst }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Default PTR</th>
+                        <td>
+                            {{ object.default_ptr|placeholder }}
+                        </td>
+                    </tr>
                 </table>
             </div>
             <div class="card">
